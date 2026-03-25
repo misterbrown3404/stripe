@@ -29,4 +29,29 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function profile()
+    {
+        return $this->hasOne(Profile::class);
+    }
+
+    public function subscription()
+    {
+        return $this->hasOne(Subscription::class);
+    }
+
+    public function isPremium()
+    {
+        return $this->subscription && $this->subscription->status === 'active' && $this->subscription->expires_at->isFuture();
+    }
+
+    public function streak()
+    {
+        return $this->hasOne(Streak::class);
+    }
+
+    public function socialConnections()
+    {
+        return $this->hasMany(SocialConnection::class);
+    }
 }

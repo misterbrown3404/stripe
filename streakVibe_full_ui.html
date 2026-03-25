@@ -1,0 +1,754 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'Inter',sans-serif;background:#1a1a1a;display:flex;justify-content:center;align-items:flex-start;padding:24px 12px;min-height:100vh}
+.stage{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;align-items:flex-start;width:100%}
+.device{width:300px;background:#0a0a0a;border-radius:44px;overflow:hidden;border:1px solid #1f1f1f;flex-shrink:0;position:relative}
+.device-inner{height:620px;overflow:hidden;position:relative}
+.screen{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .25s}
+.screen.active{opacity:1;pointer-events:all}
+.scroll-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.scroll-area::-webkit-scrollbar{display:none}
+
+/* typography */
+.label{font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#3a3a3a;font-weight:500}
+.h1{font-size:32px;font-weight:700;color:#fff;letter-spacing:-1px;line-height:1}
+.h2{font-size:18px;font-weight:600;color:#fff;letter-spacing:-.3px}
+.h3{font-size:14px;font-weight:500;color:#d0d0d0}
+.body{font-size:13px;color:#666;line-height:1.5}
+.caption{font-size:11px;color:#444}
+
+/* nav */
+.nav{display:flex;justify-content:space-around;padding:10px 4px 18px;border-top:1px solid #161616;background:#0a0a0a;flex-shrink:0}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 10px;border-radius:10px;transition:background .15s}
+.nav-item:active{background:#161616}
+.nav-icon{width:20px;height:20px}
+.nav-label{font-size:9px;color:#333;letter-spacing:.04em}
+.nav-item.on .nav-label{color:#4ade80}
+
+/* cards */
+.card{background:#111;border-radius:18px;padding:16px;border:1px solid #191919}
+.card-sm{background:#111;border-radius:14px;padding:12px;border:1px solid #191919}
+.card-green{background:#0b1f10;border-radius:18px;padding:16px;border:1px solid #1a3a22}
+
+/* buttons */
+.btn{border-radius:16px;padding:15px;text-align:center;font-size:14px;font-weight:600;cursor:pointer;transition:transform .1s,opacity .15s;user-select:none}
+.btn:active{transform:scale(.97);opacity:.9}
+.btn-green{background:#1a3a22;color:#4ade80;border:1px solid #2a5a32}
+.btn-outline{background:transparent;color:#555;border:1px solid #222}
+.btn-ghost{background:transparent;color:#4ade80;border:none;font-size:13px;padding:10px;text-align:center;cursor:pointer}
+
+/* toggle */
+.tog{width:38px;height:22px;border-radius:11px;background:#222;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tog.on{background:#1a4a2a}
+.tog::after{content:'';position:absolute;width:16px;height:16px;background:#444;border-radius:50%;top:3px;left:3px;transition:transform .2s,background .2s}
+.tog.on::after{transform:translateX(16px);background:#4ade80}
+
+/* streak */
+.streak-hero{text-align:center;padding:28px 0 20px}
+.streak-n{font-size:80px;font-weight:800;color:#fff;letter-spacing:-4px;line-height:1}
+.streak-fire{font-size:32px;display:block;margin-bottom:4px}
+.streak-sub{font-size:11px;color:#333;letter-spacing:.1em;text-transform:uppercase;margin-top:6px}
+
+/* task cards */
+.task-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #151515}
+.task-row:last-child{border-bottom:none}
+.task-ico{width:38px;height:38px;border-radius:12px;background:#161616;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.task-info{flex:1}
+.task-name{font-size:13px;color:#ccc;font-weight:500}
+.task-dur{font-size:11px;color:#333;margin-top:2px}
+.task-log{background:#161616;border:1px solid #202020;color:#4ade80;border-radius:10px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0}
+
+/* feed cards */
+.feed-card{background:#111;border-radius:18px;padding:16px;border:1px solid #191919;margin-bottom:10px}
+.feed-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.feed-av{width:34px;height:34px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid #222;flex-shrink:0}
+.feed-meta{flex:1}
+.feed-name{font-size:13px;color:#ccc;font-weight:500}
+.feed-time{font-size:10px;color:#333}
+.streak-pill{background:#0b1f10;border:1px solid #1a3a22;border-radius:20px;padding:3px 9px;font-size:10px;color:#4ade80;flex-shrink:0}
+.feed-task{font-size:13px;color:#fff;font-weight:500;margin-bottom:6px}
+.feed-ai{font-size:11px;color:#3a6a4a;font-style:italic;margin-bottom:12px;line-height:1.5}
+.feed-actions{display:flex;gap:14px}
+.feed-btn{font-size:11px;color:#444;cursor:pointer;display:flex;align-items:center;gap:4px}
+.feed-btn.cheer{color:#4ade80}
+
+/* profile */
+.prof-header{text-align:center;padding:20px 0 16px}
+.prof-av{width:60px;height:60px;border-radius:50%;background:#161616;display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 10px;border:1px solid #222}
+.stats-3{display:flex;gap:8px;margin-bottom:20px}
+.stat-box{flex:1;background:#111;border-radius:14px;padding:12px 6px;text-align:center;border:1px solid #191919}
+.stat-n{font-size:18px;font-weight:700;color:#fff}
+.stat-l{font-size:9px;color:#333;margin-top:3px;letter-spacing:.06em;text-transform:uppercase}
+
+/* badges */
+.badge-row{display:flex;gap:8px;margin-bottom:20px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.badge-row::-webkit-scrollbar{display:none}
+.badge{background:#111;border:1px solid #191919;border-radius:14px;padding:10px 14px;text-align:center;flex-shrink:0}
+.badge-ico{font-size:20px;display:block;margin-bottom:4px}
+.badge-l{font-size:9px;color:#444;white-space:nowrap}
+.badge-l.earned{color:#2a5a32}
+
+/* social card */
+.soc-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #151515}
+.soc-row:last-child{border-bottom:none}
+.soc-ico{width:32px;height:32px;border-radius:10px;background:#161616;display:flex;align-items:center;justify-content:center;font-size:14px;border:1px solid #1e1e1e;flex-shrink:0}
+.soc-info{flex:1}
+.soc-name{font-size:13px;color:#ccc;font-weight:500}
+.soc-status{font-size:10px;color:#3a6a4a;margin-top:1px}
+.soc-status.off{color:#333}
+
+/* onboarding */
+.ob-screen{display:flex;flex-direction:column;height:100%;padding:28px 20px 20px}
+.ob-progress{display:flex;gap:5px;margin-bottom:32px}
+.ob-dot{height:3px;flex:1;border-radius:2px;background:#1e1e1e}
+.ob-dot.done{background:#4ade80}
+.ob-title{font-size:26px;font-weight:700;color:#fff;letter-spacing:-.5px;margin-bottom:8px}
+.ob-sub{font-size:13px;color:#555;line-height:1.6;margin-bottom:28px}
+.role-card{background:#111;border:1px solid #1e1e1e;border-radius:16px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:10px;cursor:pointer;transition:border-color .15s}
+.role-card.sel{border-color:#2a5a32;background:#0b1a10}
+.role-ico{font-size:24px;flex-shrink:0}
+.role-name{font-size:14px;color:#ccc;font-weight:500}
+.role-desc{font-size:11px;color:#444;margin-top:2px}
+.social-card{background:#111;border:1px solid #1e1e1e;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:10px;cursor:pointer}
+.social-card .sc-name{font-size:13px;color:#ccc;font-weight:500;flex:1}
+.sc-connect{font-size:11px;color:#4ade80;border:1px solid #1a3a22;border-radius:8px;padding:5px 10px;background:#0b1a10}
+
+/* log modal */
+.log-screen{background:#0a0a0a;display:flex;flex-direction:column;height:100%}
+.log-header{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 12px;border-bottom:1px solid #141414}
+.ai-feedback{background:#0b1a10;border:1px solid #1a3a22;border-radius:14px;padding:14px;margin-bottom:14px}
+.ai-tag{font-size:9px;color:#2a6a42;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.ai-msg{font-size:12px;color:#4ade80;line-height:1.6}
+.pts-badge{background:#1a3a22;border-radius:8px;padding:3px 9px;font-size:11px;color:#4ade80;font-weight:600;display:inline-block;margin-top:6px}
+.textarea{background:#161616;border:1px solid #1e1e1e;border-radius:14px;padding:14px;font-size:12px;color:#888;line-height:1.6;margin-bottom:12px;width:100%}
+
+/* screen labels */
+.device-label{text-align:center;font-size:10px;color:#333;margin-top:8px;letter-spacing:.06em;text-transform:uppercase}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0}
+.topbar-title{font-size:16px;font-weight:600;color:#fff}
+.topbar-right{display:flex;align-items:center;gap:10px}
+.av-sm{width:32px;height:32px;border-radius:50%;background:#1a1a1a;border:1px solid #222;display:flex;align-items:center;justify-content:center;font-size:13px}
+.bell-btn{width:32px;height:32px;border-radius:50%;background:#161616;display:flex;align-items:center;justify-content:center}
+.notif-dot{width:6px;height:6px;background:#4ade80;border-radius:50%;border:1px solid #0a0a0a;position:absolute;top:6px;right:6px}
+
+.pill{display:inline-flex;align-items:center;gap:5px;background:#0b1a10;border:1px solid #1a3a22;border-radius:20px;padding:4px 10px;font-size:10px;color:#4ade80}
+.dot-green{width:5px;height:5px;background:#4ade80;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+
+<div class="stage">
+
+<!-- DEVICE 1: ONBOARDING -->
+<div>
+<div class="device">
+<div class="device-inner">
+
+<!-- ONBOARDING SCREEN -->
+<div class="screen active" id="ob1">
+<div class="ob-screen">
+  <div class="ob-progress">
+    <div class="ob-dot done"></div>
+    <div class="ob-dot"></div>
+    <div class="ob-dot"></div>
+    <div class="ob-dot"></div>
+  </div>
+  <div style="text-align:center;padding:20px 0 24px">
+    <div style="font-size:56px;margin-bottom:16px">🔥</div>
+    <div class="ob-title" style="font-size:30px;margin-bottom:10px">StreakVibe</div>
+    <div class="ob-sub" style="font-size:14px">Turn your daily grind<br>into career wins.</div>
+  </div>
+  <div style="margin-top:auto">
+    <div class="btn btn-green" onclick="goScreen('ob2')">Get Started</div>
+    <div class="btn-ghost" onclick="goScreen('home')">I get account already</div>
+  </div>
+</div>
+</div>
+
+<!-- ONBOARDING 2: ROLE -->
+<div class="screen" id="ob2">
+<div class="ob-screen">
+  <div class="ob-progress">
+    <div class="ob-dot done"></div>
+    <div class="ob-dot done"></div>
+    <div class="ob-dot"></div>
+    <div class="ob-dot"></div>
+  </div>
+  <div class="ob-title">Who you be?</div>
+  <div class="ob-sub">Help us suggest the right tasks for your hustle.</div>
+  <div class="role-card sel" onclick="selectRole(this)">
+    <div class="role-ico">🎓</div>
+    <div>
+      <div class="role-name">Student</div>
+      <div class="role-desc">UNILAG, ABU, anywhere wey you dey</div>
+    </div>
+  </div>
+  <div class="role-card" onclick="selectRole(this)">
+    <div class="role-ico">🪖</div>
+    <div>
+      <div class="role-name">Corper</div>
+      <div class="role-desc">NYSC and still building</div>
+    </div>
+  </div>
+  <div class="role-card" onclick="selectRole(this)">
+    <div class="role-ico">💼</div>
+    <div>
+      <div class="role-name">Side Hustler</div>
+      <div class="role-desc">Full-time grind, part-time sleep</div>
+    </div>
+  </div>
+  <div style="margin-top:auto;padding-top:16px">
+    <div class="btn btn-green" onclick="goScreen('ob3')">Continue</div>
+  </div>
+</div>
+</div>
+
+<!-- ONBOARDING 3: SOCIAL -->
+<div class="screen" id="ob3">
+<div class="ob-screen">
+  <div class="ob-progress">
+    <div class="ob-dot done"></div>
+    <div class="ob-dot done"></div>
+    <div class="ob-dot done"></div>
+    <div class="ob-dot"></div>
+  </div>
+  <div class="ob-title">Connect your socials</div>
+  <div class="ob-sub">Your wins go show on your TL automatically. Keep you accountable 💪</div>
+  <div class="social-card">
+    <div style="font-size:20px">𝕏</div>
+    <div class="sc-name">X (Twitter)</div>
+    <div class="sc-connect">Connect</div>
+  </div>
+  <div class="social-card">
+    <div style="font-size:20px">📸</div>
+    <div class="sc-name">Instagram</div>
+    <div class="sc-connect">Connect</div>
+  </div>
+  <div class="social-card">
+    <div style="font-size:20px">💼</div>
+    <div class="sc-name">LinkedIn</div>
+    <div class="sc-connect">Connect</div>
+  </div>
+  <div style="margin-top:auto;padding-top:16px">
+    <div class="btn btn-green" onclick="goScreen('home')">Done, let's go!</div>
+    <div class="btn-ghost" onclick="goScreen('home')">Skip for now →</div>
+  </div>
+</div>
+</div>
+
+</div>
+</div>
+<div class="device-label">Onboarding</div>
+</div>
+
+<!-- DEVICE 2: HOME -->
+<div>
+<div class="device">
+<div class="device-inner">
+
+<div class="screen active" id="home">
+  <div class="topbar" style="padding-bottom:16px">
+    <div>
+      <div style="font-size:11px;color:#444;margin-bottom:2px">Good morning,</div>
+      <div style="font-size:16px;font-weight:600;color:#fff">Chukwuemeka 👋</div>
+    </div>
+    <div class="topbar-right">
+      <div class="pill"><div class="dot-green"></div>Live</div>
+      <div class="av-sm" style="position:relative">👤
+        <div class="notif-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-area" style="padding:0 20px">
+    <div class="streak-hero">
+      <span class="streak-fire">🔥</span>
+      <div class="streak-n">23</div>
+      <div class="streak-sub">day streak</div>
+    </div>
+
+    <div class="card-green" style="margin-bottom:20px;display:flex;align-items:center;gap:12px">
+      <div style="flex:1">
+        <div style="font-size:12px;color:#4ade80;font-weight:500;margin-bottom:3px">You're on fire!</div>
+        <div style="font-size:11px;color:#2a5a35;line-height:1.5">Your streak dey inspire people on X. No break am today o 💪</div>
+      </div>
+      <div style="font-size:28px">⚡</div>
+    </div>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+      <div class="label">Today's tasks</div>
+      <div style="font-size:10px;color:#333">3 of 3 free</div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;padding:6px 14px">
+      <div class="task-row" onclick="goScreen('logwin')">
+        <div class="task-ico">💻</div>
+        <div class="task-info">
+          <div class="task-name">Complete React module</div>
+          <div class="task-dur">~30 min · Coding</div>
+        </div>
+        <div class="task-log">Log</div>
+      </div>
+      <div class="task-row" onclick="goScreen('logwin')">
+        <div class="task-ico">📖</div>
+        <div class="task-info">
+          <div class="task-name">Read one chapter</div>
+          <div class="task-dur">~20 min · Learning</div>
+        </div>
+        <div class="task-log">Log</div>
+      </div>
+      <div class="task-row" onclick="goScreen('logwin')">
+        <div class="task-ico">🎯</div>
+        <div class="task-info">
+          <div class="task-name">Cold email one person</div>
+          <div class="task-dur">~15 min · Network</div>
+        </div>
+        <div class="task-log">Log</div>
+      </div>
+    </div>
+
+    <div onclick="goScreen('logwin')" class="btn btn-green" style="margin-bottom:20px;font-size:15px;padding:17px">Log My Win 🏆</div>
+  </div>
+
+  <div class="nav">
+    <div class="nav-item on" onclick="navTo('home',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="nav-label on">Home</span>
+    </div>
+    <div class="nav-item" onclick="navTo('tasks',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="nav-label">Tasks</span>
+    </div>
+    <div class="nav-item" onclick="navTo('feed',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="nav-label">Feed</span>
+    </div>
+    <div class="nav-item" onclick="navTo('profile',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profile</span>
+    </div>
+  </div>
+</div>
+
+<!-- TASKS SCREEN -->
+<div class="screen" id="tasks">
+  <div class="topbar" style="padding-bottom:14px">
+    <div class="topbar-title">Tasks 📋</div>
+    <div style="background:#0b1a10;border:1px solid #1a3a22;border-radius:20px;padding:4px 10px;font-size:10px;color:#4ade80">3/3 used 🔒</div>
+  </div>
+  <div class="scroll-area" style="padding:0 20px">
+    <div style="background:#161616;border:1px solid #1e1e1e;border-radius:14px;display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <span style="font-size:13px;color:#3a3a3a">Search tasks...</span>
+    </div>
+
+    <div style="display:flex;gap:7px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none">
+      <div style="background:#0b1a10;border:1px solid #1a3a22;border-radius:20px;padding:5px 13px;font-size:11px;color:#4ade80;white-space:nowrap">All</div>
+      <div style="background:#161616;border:1px solid #1e1e1e;border-radius:20px;padding:5px 13px;font-size:11px;color:#444;white-space:nowrap">Coding</div>
+      <div style="background:#161616;border:1px solid #1e1e1e;border-radius:20px;padding:5px 13px;font-size:11px;color:#444;white-space:nowrap">Business</div>
+      <div style="background:#161616;border:1px solid #1e1e1e;border-radius:20px;padding:5px 13px;font-size:11px;color:#444;white-space:nowrap">Design</div>
+      <div style="background:#161616;border:1px solid #1e1e1e;border-radius:20px;padding:5px 13px;font-size:11px;color:#444;white-space:nowrap">Finance</div>
+    </div>
+
+    <div class="card-green" style="margin-bottom:16px;display:flex;align-items:center;gap:12px;opacity:.6">
+      <div style="flex:1">
+        <div style="font-size:12px;color:#4ade80;font-weight:600;margin-bottom:2px">✨ AI Task Generator</div>
+        <div style="font-size:11px;color:#2a5a35">Tell AI your goal — premium only</div>
+      </div>
+      <div style="background:#0b1a10;border:1px solid #1a3a22;border-radius:8px;padding:5px 10px;font-size:10px;color:#4ade80">👑 Upgrade</div>
+    </div>
+
+    <div class="label" style="margin-bottom:12px">All tasks (50)</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px">
+      <div class="card-sm" style="cursor:pointer" onclick="goScreen('logwin')">
+        <div style="font-size:22px;margin-bottom:8px">💻</div>
+        <div style="font-size:12px;color:#ccc;font-weight:500;margin-bottom:4px;line-height:1.4">Build a landing page</div>
+        <div style="background:#0b1a10;border-radius:6px;padding:2px 7px;display:inline-block;font-size:10px;color:#4ade80">Coding</div>
+        <div style="font-size:10px;color:#333;margin-top:6px">~60 min</div>
+      </div>
+      <div class="card-sm" style="cursor:pointer" onclick="goScreen('logwin')">
+        <div style="font-size:22px;margin-bottom:8px">📊</div>
+        <div style="font-size:12px;color:#ccc;font-weight:500;margin-bottom:4px;line-height:1.4">Analyse your finances</div>
+        <div style="background:#1a1500;border-radius:6px;padding:2px 7px;display:inline-block;font-size:10px;color:#a07010">Finance</div>
+        <div style="font-size:10px;color:#333;margin-top:6px">~30 min</div>
+      </div>
+      <div class="card-sm" style="cursor:pointer" onclick="goScreen('logwin')">
+        <div style="font-size:22px;margin-bottom:8px">✍️</div>
+        <div style="font-size:12px;color:#ccc;font-weight:500;margin-bottom:4px;line-height:1.4">Write LinkedIn post</div>
+        <div style="background:#160d1a;border-radius:6px;padding:2px 7px;display:inline-block;font-size:10px;color:#8b5cf6">Network</div>
+        <div style="font-size:10px;color:#333;margin-top:6px">~20 min</div>
+      </div>
+      <div class="card-sm" style="cursor:pointer" onclick="goScreen('logwin')">
+        <div style="font-size:22px;margin-bottom:8px">🎨</div>
+        <div style="font-size:12px;color:#ccc;font-weight:500;margin-bottom:4px;line-height:1.4">Design one component</div>
+        <div style="background:#130d1a;border-radius:6px;padding:2px 7px;display:inline-block;font-size:10px;color:#a855f7">Design</div>
+        <div style="font-size:10px;color:#333;margin-top:6px">~45 min</div>
+      </div>
+    </div>
+    <div style="background:#0b0b0b;border:1px solid #1a3a22;border-radius:14px;padding:12px 14px;text-align:center;margin-bottom:20px">
+      <div style="font-size:12px;color:#2a5a35">Showing 3 of 50. <span style="color:#4ade80;cursor:pointer" onclick="goScreen('premium')">Unlock all →</span></div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-item" onclick="navTo('home',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item on" onclick="navTo('tasks',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      <span class="nav-label on">Tasks</span>
+    </div>
+    <div class="nav-item" onclick="navTo('feed',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="nav-label">Feed</span>
+    </div>
+    <div class="nav-item" onclick="navTo('profile',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profile</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEED SCREEN -->
+<div class="screen" id="feed">
+  <div class="topbar" style="padding-bottom:14px">
+    <div class="topbar-title">Feed 👥</div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <span style="font-size:11px;color:#444">Incognito</span>
+      <div class="tog" id="incog-tog" onclick="this.classList.toggle('on')"></div>
+    </div>
+  </div>
+  <div class="scroll-area" style="padding:0 20px">
+    <div style="display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none">
+      <div style="background:#0b1a10;border:1px solid #1a3a22;border-radius:20px;padding:5px 13px;font-size:11px;color:#4ade80;white-space:nowrap">All Wins</div>
+      <div style="background:#161616;border:1px solid #1e1e1e;border-radius:20px;padding:5px 13px;font-size:11px;color:#444;white-space:nowrap">Coding</div>
+      <div style="background:#161616;border:1px solid #1e1e1e;border-radius:20px;padding:5px 13px;font-size:11px;color:#444;white-space:nowrap">Business</div>
+      <div style="background:#161616;border:1px solid #1e1e1e;border-radius:20px;padding:5px 13px;font-size:11px;color:#444;white-space:nowrap">My Circle</div>
+    </div>
+
+    <!-- milestone card -->
+    <div style="background:#0b1a10;border:1px solid #1a3a22;border-radius:18px;padding:16px;margin-bottom:10px;text-align:center">
+      <div style="font-size:24px;margin-bottom:6px">🏆</div>
+      <div style="font-size:13px;color:#4ade80;font-weight:600;margin-bottom:4px">@TemiAdeola just hit 30 DAYS!</div>
+      <div style="font-size:11px;color:#2a5a35;margin-bottom:12px">Legend behaviour. 30 days no stop 👑</div>
+      <div style="background:#1a3a22;border-radius:10px;padding:8px;font-size:12px;color:#4ade80;cursor:pointer">Cheer them 🎉</div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-top">
+        <div class="feed-av">👨🏾</div>
+        <div class="feed-meta">
+          <div class="feed-name">Emeka_builds</div>
+          <div class="feed-time">2 hours ago</div>
+        </div>
+        <div class="streak-pill">🔥 14 days</div>
+      </div>
+      <div class="feed-task">Finished UI design for my fintech app 🎨</div>
+      <div style="background:#161616;border-radius:12px;height:80px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;border:1px solid #1e1e1e">
+        <span style="font-size:11px;color:#333">proof screenshot</span>
+      </div>
+      <div class="feed-ai">"This one sharp o! Design dey clean like money. You dey do well 💰✨"</div>
+      <div class="feed-actions">
+        <div class="feed-btn cheer">🎉 Cheer · 12</div>
+        <div class="feed-btn">💬 Reply · 3</div>
+        <div class="feed-btn">🔁 Repost</div>
+      </div>
+    </div>
+
+    <div class="feed-card">
+      <div class="feed-top">
+        <div class="feed-av">👩🏾</div>
+        <div class="feed-meta">
+          <div class="feed-name">Simi_Codes</div>
+          <div class="feed-time">5 hours ago</div>
+        </div>
+        <div class="streak-pill">🔥 7 days</div>
+      </div>
+      <div class="feed-task">Completed Django REST API endpoints ✅</div>
+      <div class="feed-ai">"7 days straight, e no be play! Backend dey solid. Keep the momentum 🚀"</div>
+      <div class="feed-actions">
+        <div class="feed-btn cheer">🎉 Cheer · 8</div>
+        <div class="feed-btn">💬 Reply · 1</div>
+        <div class="feed-btn">🔁 Repost</div>
+      </div>
+    </div>
+
+    <div class="feed-card" style="margin-bottom:20px">
+      <div class="feed-top">
+        <div class="feed-av">👨🏿</div>
+        <div class="feed-meta">
+          <div class="feed-name">Dayo_Hustles</div>
+          <div class="feed-time">Yesterday</div>
+        </div>
+        <div class="streak-pill">🔥 21 days</div>
+      </div>
+      <div class="feed-task">Sent 5 cold emails to Lagos startups 📧</div>
+      <div class="feed-ai">"Cold email na numbers game — 5 today means 1 reply next week. You dey try!"</div>
+      <div class="feed-actions">
+        <div class="feed-btn cheer">🎉 Cheer · 19</div>
+        <div class="feed-btn">💬 Reply · 6</div>
+        <div class="feed-btn">🔁 Repost</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-item" onclick="navTo('home',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="navTo('tasks',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2"/></svg>
+      <span class="nav-label">Tasks</span>
+    </div>
+    <div class="nav-item on">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span class="nav-label on">Feed</span>
+    </div>
+    <div class="nav-item" onclick="navTo('profile',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label">Profile</span>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE SCREEN -->
+<div class="screen" id="profile">
+  <div class="scroll-area" style="padding:0 20px">
+    <div class="prof-header">
+      <div class="prof-av">👤</div>
+      <div style="font-size:16px;font-weight:600;color:#fff;margin-bottom:3px">Chukwuemeka</div>
+      <div style="font-size:11px;color:#444;margin-bottom:14px">Side Hustler · Since Jan 2025</div>
+      <div class="stats-3">
+        <div class="stat-box">
+          <div class="stat-n" style="color:#fb923c">🔥23</div>
+          <div class="stat-l">Streak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n">1,240</div>
+          <div class="stat-l">Points</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-n">5</div>
+          <div class="stat-l">Badges</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="label" style="margin-bottom:10px">Badges</div>
+    <div class="badge-row">
+      <div class="badge"><span class="badge-ico">🔥</span><div class="badge-l earned">First Flame</div></div>
+      <div class="badge"><span class="badge-ico">💪</span><div class="badge-l earned">7-Day Hero</div></div>
+      <div class="badge"><span class="badge-ico">🚀</span><div class="badge-l earned">20-Day Run</div></div>
+      <div class="badge" style="opacity:.4"><span class="badge-ico">👑</span><div class="badge-l">30-Day King</div></div>
+      <div class="badge" style="opacity:.4"><span class="badge-ico">🌟</span><div class="badge-l">Top 10%</div></div>
+    </div>
+
+    <div class="label" style="margin-bottom:10px">Streak calendar</div>
+    <div class="card" style="margin-bottom:20px;padding:14px">
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px">
+        <div style="font-size:8px;color:#333;text-align:center">M</div><div style="font-size:8px;color:#333;text-align:center">T</div><div style="font-size:8px;color:#333;text-align:center">W</div><div style="font-size:8px;color:#333;text-align:center">T</div><div style="font-size:8px;color:#333;text-align:center">F</div><div style="font-size:8px;color:#333;text-align:center">S</div><div style="font-size:8px;color:#333;text-align:center">S</div>
+        <div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#161616;border:1px solid #1e1e1e"></div><div style="height:18px;border-radius:4px;background:#161616;border:1px solid #1e1e1e"></div>
+        <div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#161616;border:1px solid #1e1e1e"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div>
+        <div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#1a3a22"></div><div style="height:18px;border-radius:4px;background:#4ade80;border:1px solid #4ade80"></div><div style="height:18px;border-radius:4px;background:#161616;border:1px solid #1e1e1e"></div><div style="height:18px;border-radius:4px;background:#161616;border:1px solid #1e1e1e"></div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:10px;align-items:center">
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;background:#1a3a22;border-radius:2px"></div><span style="font-size:10px;color:#333">Logged</span></div>
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;background:#4ade80;border-radius:2px"></div><span style="font-size:10px;color:#333">Today</span></div>
+        <div style="display:flex;align-items:center;gap:5px"><div style="width:10px;height:10px;background:#161616;border:1px solid #1e1e1e;border-radius:2px"></div><span style="font-size:10px;color:#333">Missed</span></div>
+      </div>
+    </div>
+
+    <div class="label" style="margin-bottom:10px">Social & sharing</div>
+    <div class="card" style="margin-bottom:16px;padding:6px 14px">
+      <div class="soc-row">
+        <div class="soc-ico">𝕏</div>
+        <div class="soc-info">
+          <div class="soc-name">X (Twitter)</div>
+          <div class="soc-status">@chukwuemeka · Connected ✓</div>
+        </div>
+        <span style="font-size:11px;color:#333;cursor:pointer">Revoke</span>
+      </div>
+      <div class="soc-row">
+        <div class="soc-ico">📸</div>
+        <div class="soc-info">
+          <div class="soc-name">Instagram</div>
+          <div class="soc-status off">Not connected</div>
+        </div>
+        <span style="font-size:11px;color:#4ade80;cursor:pointer">Connect</span>
+      </div>
+      <div class="soc-row">
+        <div style="margin-bottom:0;display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px">
+          <div>
+            <div class="soc-name">Auto-post wins</div>
+            <div class="soc-status">Post to X after every log</div>
+          </div>
+          <div class="tog on" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+      <div class="soc-row" style="border-bottom:none">
+        <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px">
+          <div>
+            <div class="soc-name">Public Shame Mode 😂</div>
+            <div class="soc-status off">Posts if you miss 3 days</div>
+          </div>
+          <div class="tog" onclick="this.classList.toggle('on')"></div>
+        </div>
+      </div>
+    </div>
+
+    <div onclick="goScreen('premium')" class="card-green" style="margin-bottom:24px;cursor:pointer;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="font-size:14px;color:#4ade80;font-weight:600;margin-bottom:3px">Go Premium 👑</div>
+        <div style="font-size:11px;color:#2a5a35">Unlimited tasks · Streak saver · Better AI</div>
+      </div>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-item" onclick="navTo('home',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span class="nav-label">Home</span>
+    </div>
+    <div class="nav-item" onclick="navTo('tasks',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2"/></svg>
+      <span class="nav-label">Tasks</span>
+    </div>
+    <div class="nav-item" onclick="navTo('feed',0)">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span class="nav-label">Feed</span>
+    </div>
+    <div class="nav-item on">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span class="nav-label on">Profile</span>
+    </div>
+  </div>
+</div>
+
+<!-- LOG WIN SCREEN -->
+<div class="screen" id="logwin">
+<div class="log-screen">
+  <div class="log-header">
+    <div style="font-size:15px;font-weight:600;color:#fff">Log today's win 🏆</div>
+    <div style="font-size:13px;color:#444;cursor:pointer" onclick="goScreen('home')">Cancel</div>
+  </div>
+  <div class="scroll-area" style="padding:16px 20px">
+    <div class="card-sm" style="display:flex;align-items:center;gap:10px;margin-bottom:14px">
+      <span style="font-size:18px">💻</span>
+      <span style="font-size:12px;color:#aaa">Complete React module</span>
+      <span style="font-size:11px;color:#4ade80;margin-left:auto">change</span>
+    </div>
+
+    <div class="textarea">I finish the React hooks section today. Context API dey make sense now...</div>
+
+    <div style="background:#161616;border:1px dashed #222;border-radius:14px;padding:16px;text-align:center;margin-bottom:14px">
+      <div style="font-size:20px;margin-bottom:4px">📸</div>
+      <div style="font-size:11px;color:#444">Upload proof (optional)</div>
+    </div>
+
+    <div class="ai-feedback" style="margin-bottom:14px">
+      <div class="ai-tag">🤖 AI Feedback</div>
+      <div class="ai-msg">You try well! React hooks no be beans but you break am 💻 Context API dey clean.</div>
+      <div class="pts-badge">+50 points added</div>
+    </div>
+
+    <div style="border-top:1px solid #161616;padding-top:14px;margin-bottom:14px">
+      <div style="font-size:11px;color:#555;margin-bottom:10px">Share this win? 📢</div>
+      <div class="card-sm" style="margin-bottom:12px">
+        <div style="font-size:11px;color:#555;line-height:1.6">Just finished React hooks on day 23 of my streak! Context API finally clicked 💡 No stopping me 💪🔥 #StreakVibe #Day23</div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div>
+          <div style="font-size:12px;color:#ccc">Auto-post to X</div>
+          <div style="font-size:10px;color:#333;margin-top:2px">@chukwuemeka connected</div>
+        </div>
+        <div class="tog on" onclick="this.classList.toggle('on')"></div>
+      </div>
+    </div>
+
+    <div class="btn btn-green" style="margin-bottom:8px" onclick="goScreen('home')">Post & Save 🚀</div>
+    <div class="btn btn-outline" onclick="goScreen('home')">Save without posting</div>
+  </div>
+</div>
+</div>
+
+<!-- PREMIUM SCREEN -->
+<div class="screen" id="premium">
+<div style="display:flex;flex-direction:column;height:100%">
+  <div style="padding:16px 20px 0;display:flex;align-items:center;gap:10px">
+    <div style="cursor:pointer;color:#555;font-size:13px" onclick="goScreen('profile')">← Back</div>
+  </div>
+  <div class="scroll-area" style="padding:16px 20px">
+    <div style="text-align:center;padding:20px 0 24px">
+      <div style="font-size:48px;margin-bottom:12px">👑</div>
+      <div style="font-size:24px;font-weight:700;color:#fff;letter-spacing:-.5px;margin-bottom:6px">Go Premium</div>
+      <div style="font-size:13px;color:#555">Unlock your full hustle potential</div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px;padding:6px 14px">
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #151515">
+        <div style="color:#4ade80;font-size:14px;flex-shrink:0;margin-top:1px">✓</div>
+        <div><div style="font-size:13px;color:#ccc;font-weight:500">Unlimited daily tasks</div><div style="font-size:11px;color:#444;margin-top:2px">Free plan limits to 3 per day</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #151515">
+        <div style="color:#4ade80;font-size:14px;flex-shrink:0;margin-top:1px">✓</div>
+        <div><div style="font-size:13px;color:#ccc;font-weight:500">Smarter AI in deeper Pidgin 🤖</div><div style="font-size:11px;color:#444;margin-top:2px">More personalised feedback</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #151515">
+        <div style="color:#4ade80;font-size:14px;flex-shrink:0;margin-top:1px">✓</div>
+        <div><div style="font-size:13px;color:#ccc;font-weight:500">Streak Saver — Abeg Pass 🙏</div><div style="font-size:11px;color:#444;margin-top:2px">3 freezes per month</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid #151515">
+        <div style="color:#4ade80;font-size:14px;flex-shrink:0;margin-top:1px">✓</div>
+        <div><div style="font-size:13px;color:#ccc;font-weight:500">No ads, clean experience</div><div style="font-size:11px;color:#444;margin-top:2px">Pure focus, no distractions</div></div>
+      </div>
+      <div style="display:flex;align-items:flex-start;gap:12px;padding:12px 0">
+        <div style="color:#4ade80;font-size:14px;flex-shrink:0;margin-top:1px">✓</div>
+        <div><div style="font-size:13px;color:#ccc;font-weight:500">Priority in community feed 🏆</div><div style="font-size:11px;color:#444;margin-top:2px">Your wins reach more people</div></div>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:32px;font-weight:700;color:#fff;letter-spacing:-1px">₦2,500<span style="font-size:14px;color:#444;font-weight:400">/month</span></div>
+      <div style="font-size:11px;color:#4ade80;margin-top:4px">or ₦24,000/year — save 20%!</div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:8px">
+      <div style="flex:1;background:#0b1a10;border:2px solid #1a3a22;border-radius:12px;padding:8px;text-align:center;cursor:pointer">
+        <div style="font-size:11px;color:#4ade80;font-weight:600">Monthly</div>
+        <div style="font-size:10px;color:#2a5a35">₦2,500</div>
+      </div>
+      <div style="flex:1;background:#161616;border:1px solid #1e1e1e;border-radius:12px;padding:8px;text-align:center;cursor:pointer">
+        <div style="font-size:11px;color:#888;font-weight:600">Yearly</div>
+        <div style="font-size:10px;color:#444">₦24,000</div>
+      </div>
+    </div>
+
+    <div class="btn btn-green" style="margin-bottom:6px;font-size:14px">Pay with Paystack 💳</div>
+    <div style="text-align:center;font-size:10px;color:#333;margin-bottom:6px">Secure payment · Cancel anytime</div>
+    <div style="text-align:center;font-size:11px;color:#444;cursor:pointer;padding:8px" onclick="goScreen('profile')">Maybe later</div>
+  </div>
+</div>
+</div>
+
+</div>
+</div>
+<div class="device-label">Home · Tasks · Feed · Profile</div>
+</div>
+
+</div>
+
+<script>
+function goScreen(id) {
+  const parent = document.getElementById(id).closest('.device-inner');
+  parent.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function navTo(id, deviceIdx) {
+  goScreen(id);
+}
+function selectRole(el) {
+  el.closest('.ob-screen').querySelectorAll('.role-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+}
+</script>
